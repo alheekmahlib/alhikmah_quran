@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:quran_library/quran_library.dart';
 
-import '../../../features/theme/theme_controller.dart';
+import '../../../presentation/controllers/theme_controller.dart';
 
 /// شاشة الصوتيات — مُهاجرة من الموقع الأصلي.
 /// تعرض SurahAudioScreen داخل iframe مستقل.

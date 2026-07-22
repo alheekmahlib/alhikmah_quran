@@ -1,43 +1,59 @@
+import 'dart:js_interop';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:quran_library/quran.dart';
+import 'package:quran_library/quran_library.dart';
 
+import 'core/services/services_locator.dart';
+import 'core/utils/constants/extensions/convert_number_extension.dart';
 import 'core/utils/helpers/browser_url.dart';
 import 'core/utils/quran_translations.dart';
-import 'features/theme/theme_controller.dart';
 import 'my_app.dart';
+import 'presentation/controllers/theme_controller.dart';
 
-/// نقطة دخول مشروع القرآن المصغّر (alheekmahlib_quran).
-/// يعمل كـ micro-frontend يُضمَّن داخل موقع Next.js الأم عبر <iframe>.
-///
-/// روابط الاستخدام:
-///   /quran?page=123&ayah=4567  → صفحة قرآن محددة مع تظليل آية
-///   /sound                     → شاشة الصوتيات
-///   ?theme=dark&lang=ar        → تخصيص الثيم واللغة من الـ parent
+/// قراءة الثيم من JS global (ضُبط في index.html قبل تحميل Flutter).
+@JS('__QURAN_THEME__')
+external String? get _jsTheme;
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // اكتشاف اللغة وضبطها مرة واحدة قبل runApp (تجنّب استدعاء JS في كل build).
   setActiveLocale(detectLocale());
 
-  // تهيئة GetStorage لحفظ الثيم والإعدادات محليًا
   await GetStorage.init();
 
-  // تهيئة مكتبة القرآن
-  await QuranLibrary.init();
-  QuranLibrary().setFontsSelected = 1; // خط Hafs
+  await QuranLibrary.init(
+    numberConverter: (text, {languageCode}) =>
+        text.convertNumbersToCurrentLang(),
+  );
+  QuranLibrary.initWordAudio();
 
-  // تهيئة الـ Theme Controller
+  // ReadersConstants.customAyahReaders = ayahReaderInfo;
+  // ReadersConstants.customSurahReaders = surahReaderInfo;
+
+  await ServicesLocator().init();
+
+  QuranLibrary().setFontsSelected = 1;
+
+  // ★ اقرأ الثيم من JS global (محفوظ قبل أن يحذفه Flutter bootstrap)
+  // fallback: BrowserUrl.queryParameters لو فشل JS global
+  String? themeParam;
+  try {
+    themeParam = _jsTheme;
+  } catch (_) {}
+  themeParam ??= BrowserUrl.queryParameters['theme'];
+
   ThemeController.instance.init();
+  if (themeParam == 'light' || themeParam == 'dark') {
+    ThemeController.instance.setTheme(themeParam!);
+  }
 
-  // الاستماع لرسائل الـ parent (لتغيير الثيم/اللغة من الموقع الأم)
   BrowserUrl.onMessage(_handleParentMessage);
 
   runApp(const MyApp());
 }
 
-/// يعالج الرسائل القادمة من الموقع الأم عبر postMessage.
 void _handleParentMessage(String type, Map<String, dynamic>? payload) {
   switch (type) {
     case 'theme:set':

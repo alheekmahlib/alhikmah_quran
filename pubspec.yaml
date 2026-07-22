@@ -9,15 +9,19 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   # State management & utilities
   get: ^4.7.3
   get_storage: ^2.1.1
+  get_it: ^9.2.1
 
-  # Quran core (same version as main site)
-  quran_library: ^3.2.0
+  # Quran core (v4 API — required for migrated quran_page)
+  quran_library: ^4.2.1
   just_audio: ^0.10.5
   arabic_numbers: ^1.0.0
+  arabic_justified_text: ^1.0.2
 
   # UI helpers (only what quran_library screens need)
   flutter_svg: ^2.2.3
@@ -33,6 +37,24 @@ dependencies:
   share_plus: ^12.0.1
   clipboard: ^3.0.14
   intl: ^0.20.2
+
+  # Required by migrated quran_page
+  flutter_screenutil: ^5.9.3
+  flexible_sheet: ^1.0.0+2
+  floating_menu_expendable: ^1.1.1
+  flutter_staggered_animations: ^1.1.1
+  expansion_tile_card: ^3.0.0
+  screenshot: ^3.0.0
+  rxdart: ^0.28.0
+  path: ^1.9.1
+  path_provider: ^2.1.5
+  animations: ^2.0.11
+  lottie: ^3.3.1
+  flex_color_picker: ^3.8.0
+  drawing_animation:
+    git:
+      ref: master
+      url: https://github.com/alheekmahlib/drawing_animation.git
 
 dev_dependencies:
   flutter_lints: ^5.0.0
@@ -50,6 +72,10 @@ flutter:
     - assets/svg/hijri/
     - assets/svg/juz/
     - assets/svg/books_icon/
+    - assets/svg/quran/
+    - assets/svg/audio/
+    - assets/svg/home/
+    - assets/svg/alwaqf/
     - assets/lottie/
     - assets/images/
 
@@ -78,3 +104,20 @@ flutter:
           weight: 600
         - asset: assets/fonts/Cairo-Bold.ttf
           weight: 700
+    - family: ayahNumber
+      fonts:
+        - asset: assets/fonts/Uthmanic_NeoCOLORD-Regular.ttf
+    - family: zain
+      fonts:
+        - asset: assets/fonts/Zain-Black.ttf
+          weight: 900
+        - asset: assets/fonts/Zain-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/Zain-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Zain-ExtraLight.ttf
+          weight: 200
+        - asset: assets/fonts/Zain-Light.ttf
+          weight: 400
+        - asset: assets/fonts/Zain-Regular.ttf
+          weight: 500
