@@ -19,3 +19,7 @@ linux/
 *.ipr
 *.iws
 .DS_Store
+
+# agent workspaces
+.zcode/
+.playwright-mcp/
