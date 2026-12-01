@@ -11,14 +11,23 @@ external JSObject get _window;
 
 /// extension type آمن للوصول لخصائص window المطلوبة فقط.
 extension type _Window._(JSObject _) implements JSObject {
-  external String get href;
-  external String get search;
-  external String get hash;
-  external String get pathname;
-  external void replaceState(JSAny? data, String title, String url);
   external JSObject? get parent;
   external void postMessage(JSObject message, String targetOrigin);
   external void addEventListener(String type, JSFunction listener);
+  external JSObject get location;
+  external JSObject get history;
+}
+
+/// الخاصيات href/search/hash تعيش على window.location لا على window نفسه.
+extension type _Location._(JSObject _) implements JSObject {
+  external String get href;
+  external String get search;
+  external String get hash;
+}
+
+/// replaceState يعيش على window.history لا على window.
+extension type _History._(JSObject _) implements JSObject {
+  external void replaceState(JSAny? data, String title, String url);
 }
 
 class BrowserUrlImpl {
@@ -42,14 +51,15 @@ class BrowserUrlImpl {
 
     try {
       final w = _window as _Window;
+      final loc = w.location as _Location;
       // اقرأ hash أولًا (Flutter web يستخدم #/path?query=...)
-      final hash = w.hash;
+      final hash = loc.hash;
       if (hash.isNotEmpty && hash.contains('?')) {
         final qIdx = hash.indexOf('?');
         parse(hash.substring(qIdx + 1));
       }
       // ثم search (?query=...)
-      parse(w.search);
+      parse(loc.search);
     } catch (_) {
       // تجاهل الأخطاء (مثلاً cross-origin iframe restrictions)
     }
@@ -61,7 +71,7 @@ class BrowserUrlImpl {
   static void replaceUrl(String pathWithQuery) {
     try {
       final w = _window as _Window;
-      w.replaceState(null, '', pathWithQuery);
+      (w.history as _History).replaceState(null, '', pathWithQuery);
     } catch (_) {
       // تجاهل الأخطاء (مثلاً cross-origin restrictions)
     }
@@ -69,6 +79,8 @@ class BrowserUrlImpl {
 
   /// يرسل رسالة إلى الـ parent لمزامنة الحالة.
   /// type: 'quran:page' | 'quran:theme' | 'quran:lang' | 'quran:ready'
+  /// الإرسال دائمًا إلى window.parent: خارج الـ iframe يساوي النافذة نفسها،
+  /// وداخله هو نافذة الموقع الأم (Next.js) الذي يستمع لرسائل المزامنة.
   static void notifyParent(String type, [Map<String, dynamic>? payload]) {
     try {
       final map = <String, dynamic>{
@@ -76,7 +88,12 @@ class BrowserUrlImpl {
         if (payload != null) ...payload,
       };
       final jsObj = map.jsify() as JSObject;
-      (_window as _Window).postMessage(jsObj, '*');
+      final parentWindow = (_window as _Window).parent;
+      if (parentWindow != null) {
+        (parentWindow as _Window).postMessage(jsObj, '*');
+      } else {
+        (_window as _Window).postMessage(jsObj, '*');
+      }
     } catch (_) {}
   }
 
