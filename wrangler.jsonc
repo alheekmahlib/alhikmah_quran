@@ -1,0 +1,11 @@
+{
+  // نشر تطبيق القرآن كـ Worker بأصول ساكنة على حساب haozo89 (المالك الحالي للعنوان).
+  // النشر: flutter build web --release ثم npx wrangler deploy
+  // ملاحظة: سير CI في هذا المستودع ينشر على Cloudflare Pages (مشروع ahmedlabtop4
+  // عند اكتمال الهجرة) — هذا الملف لوسيلة النشر المحلية المؤقتة فقط.
+  "name": "alhikmah-quran",
+  "compatibility_date": "2026-07-22",
+  "assets": {
+    "directory": "build/web"
+  }
+}
